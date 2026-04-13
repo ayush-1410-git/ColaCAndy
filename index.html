@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Candy & Cola — Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#07080d;
+  --surface:#0e0f18;
+  --card:#131422;
+  --border:#1c1d2e;
+  --border2:#252638;
+  --candy:#ff3d7f;
+  --cola:#ffb800;
+  --blue:#00d4ff;
+  --green:#00e87a;
+  --red:#ff4444;
+  --text:#f0f0ff;
+  --muted:#525270;
+  --muted2:#3a3b55;
+}
+
+html{font-size:16px;scroll-behavior:smooth}
+body{
+  font-family:'DM Mono',monospace;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;
+}
+
+.screen{display:none;min-height:100vh;animation:fadeIn .3s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ══ LOGIN ══ */
+#login-screen{display:none;align-items:center;justify-content:center;min-height:100vh;position:relative}
+#login-screen.active{display:flex}
+
+.bg-orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.orb1{width:480px;height:480px;background:rgba(255,61,127,0.07);top:-120px;left:-120px;animation:d1 13s ease-in-out infinite alternate}
+.orb2{width:380px;height:380px;background:rgba(0,212,255,0.06);bottom:-80px;right:-80px;animation:d2 11s ease-in-out infinite alternate}
+.orb3{width:280px;height:280px;background:rgba(255,184,0,0.05);top:50%;left:50%;transform:translate(-50%,-50%);animation:d3 9s ease-in-out infinite alternate}
+@keyframes d1{from{transform:translate(0,0)}to{transform:translate(40px,25px)}}
+@keyframes d2{from{transform:translate(0,0)}to{transform:translate(-25px,18px)}}
+@keyframes d3{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.2)}}
+
+.login-wrap{position:relative;z-index:1;width:100%;max-width:420px;padding:1rem}
+
+.login-logo{text-align:center;margin-bottom:2.2rem}
+.login-icon{font-size:2.8rem;display:block;margin-bottom:.7rem;animation:fl 3s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.login-brand{
+  font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;letter-spacing:2px;
+  background:linear-gradient(135deg,var(--candy),var(--cola));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.login-tagline{font-size:.6rem;letter-spacing:4px;color:var(--muted);margin-top:.3rem;text-transform:uppercase}
+
+.login-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:2rem;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+}
+.login-heading{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:1px;margin-bottom:.3rem}
+.login-sub{font-size:.6rem;letter-spacing:3px;color:var(--muted);margin-bottom:1.6rem;text-transform:uppercase}
+
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.58rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:.45rem}
+.field input{
+  width:100%;background:#090a12;border:1px solid var(--border2);border-radius:10px;
+  padding:.8rem 1rem;color:var(--text);font-family:'DM Mono',monospace;font-size:.82rem;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus{border-color:var(--candy);box-shadow:0 0 0 3px rgba(255,61,127,.1)}
+
+.login-error{
+  background:rgba(255,68,68,.1);border:1px solid rgba(255,68,68,.3);
+  border-radius:8px;padding:.55rem .9rem;font-size:.67rem;color:#ff8888;
+  letter-spacing:1px;margin-bottom:.9rem;display:none;
+}
+.login-error.show{display:block}
+
+.btn-login{
+  width:100%;padding:.85rem;
+  background:linear-gradient(135deg,var(--candy),#b8184e);
+  border:none;border-radius:10px;color:#fff;
+  font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:2px;
+  cursor:pointer;transition:opacity .2s,transform .1s,box-shadow .2s;text-transform:uppercase;
+}
+.btn-login:hover{opacity:.88;box-shadow:0 8px 28px rgba(255,61,127,.35)}
+.btn-login:active{transform:scale(.98)}
+
+.login-accounts{margin-top:1.4rem;border-top:1px solid var(--border);padding-top:1.1rem}
+.login-accounts-title{font-size:.56rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:.7rem}
+.account-chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{
+  padding:.28rem .65rem;border-radius:999px;font-size:.58rem;
+  letter-spacing:1.5px;cursor:pointer;border:1px solid;transition:all .2s;
+}
+.chip-admin{border-color:rgba(255,184,0,.4);color:var(--cola);background:rgba(255,184,0,.08)}
+.chip-admin:hover{background:rgba(255,184,0,.18)}
+.chip-user{border-color:rgba(0,212,255,.4);color:var(--blue);background:rgba(0,212,255,.08)}
+.chip-user:hover{background:rgba(0,212,255,.18)}
+
+/* ══ TOPNAV ══ */
+.topnav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 2rem;border-bottom:1px solid var(--border);
+  background:rgba(7,8,13,.92);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:100;
+}
+.nav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:2px}
+.nav-right{display:flex;align-items:center;gap:.9rem}
+.nav-user-pill{
+  display:flex;align-items:center;gap:.55rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:.3rem .75rem;font-size:.62rem;letter-spacing:1.5px;
+}
+.nav-avatar{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.52rem;font-weight:700;font-family:'Syne',sans-serif;
+}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 8px var(--green);
+  animation:blink 2s infinite;flex-shrink:0;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-logout{
+  padding:.38rem .85rem;background:transparent;border:1px solid var(--border2);
+  border-radius:8px;color:var(--muted);font-family:'DM Mono',monospace;
+  font-size:.58rem;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;
+}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* ══ ADMIN ══ */
+#admin-screen .nav-brand{
+  background:linear-gradient(90deg,var(--cola),#ff9900);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.admin-wrap{max-width:1080px;margin:0 auto;padding:2rem 1.5rem}
+
+.page-header{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-bottom:1.8rem;padding-bottom:1.1rem;border-bottom:1px solid var(--border);
+}
+.page-title{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;letter-spacing:1px}
+.page-title span{display:block;font-size:.58rem;font-weight:400;letter-spacing:4px;color:var(--muted);margin-bottom:.35rem;font-family:'DM Mono',monospace;text-transform:uppercase}
+.live-badge{
+  display:flex;align-items:center;gap:.5rem;
+  background:rgba(0,232,122,.07);border:1px solid rgba(0,232,122,.22);
+  border-radius:999px;padding:.3rem .85rem;font-size:.58rem;letter-spacing:2px;color:var(--green);
+}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.8rem}
+.stat-box{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:1.1rem 1.2rem;position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+}
+.stat-box:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.stat-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-box:nth-child(1)::before{background:var(--green)}
+.stat-box:nth-child(2)::before{background:var(--cola)}
+.stat-box:nth-child(3)::before{background:var(--candy)}
+.stat-box:nth-child(4)::before{background:var(--blue)}
+.stat-label{font-size:.56rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:.35rem}
+.stat-val{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;line-height:1}
+.stat-box:nth-child(1) .stat-val{color:var(--green)}
+.stat-box:nth-child(2) .stat-val{color:var(--cola)}
+.stat-box:nth-child(3) .stat-val{color:var(--candy)}
+.stat-box:nth-child(4) .stat-val{color:var(--blue)}
+
+.section-title{
+  font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:.9rem;
+  display:flex;align-items:center;gap:.7rem;
+}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.user-table{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:1.8rem}
+.table-head{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.4fr;
+  padding:.75rem 1.3rem;background:#0a0b14;border-bottom:1px solid var(--border);
+  font-size:.56rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;
+}
+.table-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.4fr;
+  padding:.95rem 1.3rem;border-bottom:1px solid var(--border);
+  align-items:center;transition:background .15s;
+}
+.table-row:last-child{border-bottom:none}
+.table-row:hover{background:rgba(255,255,255,.02)}
+
+.user-cell{display:flex;align-items:center;gap:.75rem}
+.user-ava{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:.65rem;flex-shrink:0;
+}
+.user-ava.ay{background:rgba(255,61,127,.14);color:var(--candy);border:1px solid rgba(255,61,127,.28)}
+.user-ava.bj{background:rgba(0,212,255,.14);color:var(--blue);border:1px solid rgba(0,212,255,.28)}
+.user-ava.br{background:rgba(255,184,0,.14);color:var(--cola);border:1px solid rgba(255,184,0,.28)}
+.user-name-cell{font-family:'Syne',sans-serif;font-weight:600;font-size:.82rem}
+.user-uid{font-size:.56rem;color:var(--muted);letter-spacing:1px;margin-top:1px}
+
+.credit-num{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;color:var(--green)}
+.used-num{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;color:var(--candy)}
+
+.mini-bar-wrap{display:flex;flex-direction:column;gap:.3rem}
+.mini-bar-track{height:3px;background:var(--border2);border-radius:99px;overflow:hidden}
+.mini-bar-fill{height:100%;background:linear-gradient(90deg,var(--candy),var(--cola));border-radius:99px;transition:width .6s cubic-bezier(.16,1,.3,1)}
+.mini-pct{font-size:.55rem;color:var(--muted)}
+
+.btn-add-credits{
+  padding:.4rem .85rem;background:rgba(0,232,122,.09);border:1px solid rgba(0,232,122,.28);
+  border-radius:8px;color:var(--green);font-family:'DM Mono',monospace;font-size:.58rem;
+  letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;
+}
+.btn-add-credits:hover{background:rgba(0,232,122,.18);box-shadow:0 0 18px rgba(0,232,122,.18)}
+
+.log-table{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.log-head{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;
+  padding:.75rem 1.3rem;background:#0a0b14;border-bottom:1px solid var(--border);
+  font-size:.56rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;
+}
+.log-row{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;
+  padding:.8rem 1.3rem;border-bottom:1px solid var(--border);
+  align-items:center;font-size:.68rem;transition:background .15s;animation:rowIn .25s ease;
+}
+.log-row:last-child{border-bottom:none}
+.log-row:hover{background:rgba(255,255,255,.02)}
+@keyframes rowIn{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:none}}
+
+.log-empty{padding:2.2rem;text-align:center;color:var(--muted);font-size:.67rem;letter-spacing:2px}
+
+.type-badge{
+  display:inline-flex;align-items:center;gap:.3rem;
+  padding:.18rem .55rem;border-radius:999px;font-size:.56rem;letter-spacing:1.5px;text-transform:uppercase;
+}
+.type-candy{background:rgba(255,61,127,.11);color:var(--candy);border:1px solid rgba(255,61,127,.22)}
+.type-cola{background:rgba(255,184,0,.11);color:var(--cola);border:1px solid rgba(255,184,0,.22)}
+.type-topup{background:rgba(0,232,122,.11);color:var(--green);border:1px solid rgba(0,232,122,.22)}
+
+/* ══ USER ══ */
+#user-screen .nav-brand{
+  background:linear-gradient(90deg,var(--blue),#0099cc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.user-wrap{max-width:800px;margin:0 auto;padding:2rem 1.5rem}
+
+.credit-hero{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:2rem;display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.4rem;position:relative;overflow:hidden;
+}
+.credit-hero::before{
+  content:'';position:absolute;top:-50px;right:-50px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,255,.07),transparent 70%);pointer-events:none;
+}
+.credit-left{}
+.credit-greeting{font-size:.58rem;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-bottom:.3rem}
+.credit-name{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.9rem}
+.credit-label{font-size:.58rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.credit-big{
+  font-family:'Syne',sans-serif;font-size:3.8rem;font-weight:800;
+  color:var(--blue);line-height:1;text-shadow:0 0 35px rgba(0,212,255,.28);
+}
+.credit-unit{font-size:.65rem;color:var(--muted);letter-spacing:2px;margin-top:.2rem}
+
+.what-can-buy{display:flex;flex-direction:column;gap:.7rem;align-items:flex-end}
+.buy-item{
+  background:#090a12;border:1px solid var(--border);border-radius:12px;
+  padding:.65rem 1rem;display:flex;align-items:center;gap:.65rem;min-width:145px;
+}
+.buy-item-icon{font-size:1.1rem}
+.buy-item-name{font-size:.62rem;letter-spacing:1px;margin-bottom:.15rem}
+.buy-item-cost{font-size:.67rem;color:var(--green);font-weight:500}
+.buy-item-avail{font-size:.55rem;color:var(--muted)}
+
+.user-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.4rem}
+.u-stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem 1.1rem}
+.u-stat-label{font-size:.56rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:.35rem}
+.u-stat-val{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800}
+.u-stat:nth-child(1) .u-stat-val{color:var(--blue)}
+.u-stat:nth-child(2) .u-stat-val{color:var(--candy)}
+.u-stat:nth-child(3) .u-stat-val{color:var(--cola)}
+
+.user-tx-table{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.user-tx-head{
+  display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;
+  padding:.75rem 1.3rem;background:#0a0b14;border-bottom:1px solid var(--border);
+  font-size:.56rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;
+}
+.user-tx-row{
+  display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;
+  padding:.8rem 1.3rem;border-bottom:1px solid var(--border);
+  align-items:center;font-size:.68rem;animation:rowIn .25s ease;transition:background .15s;
+}
+.user-tx-row:last-child{border-bottom:none}
+.user-tx-row:hover{background:rgba(255,255,255,.02)}
+
+.delta-pos{color:var(--green);font-family:'Syne',sans-serif;font-weight:700}
+.delta-neg{color:var(--candy);font-family:'Syne',sans-serif;font-weight:700}
+.balance-cell{color:var(--blue);font-family:'Syne',sans-serif;font-weight:600}
+
+/* ══ MODAL ══ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);
+  z-index:500;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{
+  background:var(--surface);border:1px solid var(--border2);border-radius:20px;
+  padding:1.9rem;width:350px;transform:scale(.95);transition:transform .2s;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 50px rgba(0,232,122,.07);
+}
+.modal-overlay.open .modal-box{transform:scale(1)}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;letter-spacing:1px;margin-bottom:.25rem;color:var(--green)}
+.modal-sub{font-size:.58rem;letter-spacing:3px;color:var(--muted);margin-bottom:1.4rem;text-transform:uppercase}
+.modal-field{margin-bottom:1.1rem}
+.modal-field label{display:block;font-size:.56rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:.45rem}
+.modal-field input{
+  width:100%;background:#090a12;border:1px solid var(--border2);border-radius:10px;
+  padding:.78rem 1rem;color:var(--text);font-family:'DM Mono',monospace;font-size:.82rem;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.modal-field input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,232,122,.09)}
+.modal-preview{
+  background:#090a12;border:1px solid var(--border);border-radius:10px;
+  padding:.75rem 1rem;margin-bottom:1.1rem;font-size:.67rem;letter-spacing:1px;color:var(--muted);
+}
+.modal-preview span{color:var(--green);font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem}
+.modal-actions{display:flex;gap:.75rem}
+.btn-confirm{
+  flex:1;padding:.75rem;background:linear-gradient(135deg,var(--green),#00b055);
+  border:none;border-radius:10px;color:#07080d;font-family:'Syne',sans-serif;
+  font-size:.72rem;font-weight:700;letter-spacing:2px;cursor:pointer;
+  transition:opacity .2s,box-shadow .2s;text-transform:uppercase;
+}
+.btn-confirm:hover{opacity:.88;box-shadow:0 8px 28px rgba(0,232,122,.28)}
+.btn-cancel{
+  padding:.75rem 1.1rem;background:transparent;border:1px solid var(--border2);border-radius:10px;
+  color:var(--muted);font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:2px;
+  cursor:pointer;transition:all .2s;text-transform:uppercase;
+}
+.btn-cancel:hover{border-color:var(--muted);color:var(--text)}
+
+/* ══ TOAST ══ */
+.toast{
+  position:fixed;bottom:1.4rem;right:1.4rem;
+  background:var(--surface);border:1px solid var(--border2);border-radius:12px;
+  padding:.85rem 1.2rem;font-size:.67rem;letter-spacing:1.5px;
+  box-shadow:0 10px 40px rgba(0,0,0,.4);
+  transform:translateY(20px);opacity:0;transition:all .3s cubic-bezier(.16,1,.3,1);
+  z-index:600;display:flex;align-items:center;gap:.65rem;pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:700px){
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .table-head,.table-row{grid-template-columns:2fr 1fr 1fr 1.4fr}
+  .th-bar,.td-bar{display:none}
+  .log-head,.log-row{grid-template-columns:1.2fr 1fr 1fr 1fr}
+  .lh-uid,.lr-uid{display:none}
+  .user-stats{grid-template-columns:repeat(2,1fr)}
+  .credit-hero{flex-direction:column;gap:1.3rem;align-items:flex-start}
+  .what-can-buy{flex-direction:row;align-items:center}
+  .user-tx-head,.user-tx-row{grid-template-columns:1.4fr 1fr 1fr}
+  .uth-bal,.utr-bal{display:none}
+}
+@media(max-width:480px){
+  .topnav{padding:.75rem 1rem}
+  .stats-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="login-screen" class="screen active">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+  <div class="login-wrap">
+    <div class="login-logo">
+      <span class="login-icon">🍬</span>
+      <div class="login-brand">CANDY &amp; COLA</div>
+      <div class="login-tagline">IoT Dispenser Portal</div>
+    </div>
+    <div class="login-card">
+      <div class="login-heading">Sign In</div>
+      <div class="login-sub">Enter your credentials to continue</div>
+      <div class="login-error" id="login-error">Invalid username or password.</div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="e.g. ayush" autocomplete="username"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="btn-login" onclick="doLogin()">Sign In →</button>
+      <div class="login-accounts">
+        <div class="login-accounts-title">Quick Login</div>
+        <div class="account-chips">
+          <span class="chip chip-admin" onclick="quickLogin('admin','admin123')">👑 Admin</span>
+          <span class="chip chip-user" onclick="quickLogin('ayush','ayush123')">Ayush</span>
+          <span class="chip chip-user" onclick="quickLogin('baljot','baljot123')">Baljot</span>
+          <span class="chip chip-user" onclick="quickLogin('barinder','barinder123')">Barinder</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ADMIN DASHBOARD ═══════════ -->
+<div id="admin-screen" class="screen">
+  <nav class="topnav">
+    <div class="nav-brand">🍬 CANDY &amp; COLA · ADMIN</div>
+    <div class="nav-right">
+      <div class="live-dot" id="admin-live"></div>
+      <div class="nav-user-pill">
+        <div class="nav-avatar" style="background:rgba(255,184,0,.14);color:var(--cola);border:1px solid rgba(255,184,0,.28)">AD</div>
+        <span>admin</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="admin-wrap">
+    <div class="page-header">
+      <div class="page-title">
+        <span>Admin Panel</span>
+        User Management
+      </div>
+      <div class="live-badge"><div class="live-dot"></div> Live Firebase</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-label">Total Credits Left</div><div class="stat-val" id="a-total-credits">—</div></div>
+      <div class="stat-box"><div class="stat-label">Total Spent</div><div class="stat-val" id="a-total-used">—</div></div>
+      <div class="stat-box"><div class="stat-label">Candies Served</div><div class="stat-val" id="a-candies">0</div></div>
+      <div class="stat-box"><div class="stat-label">Colas Served</div><div class="stat-val" id="a-colas">0</div></div>
+    </div>
+
+    <div class="section-title">Users</div>
+    <div class="user-table">
+      <div class="table-head">
+        <span>User</span><span>Credits</span><span>Used</span>
+        <span class="th-bar">Usage</span><span>Action</span>
+      </div>
+      <div id="admin-user-rows">
+        <div style="padding:2rem;text-align:center;color:var(--muted);font-size:.67rem;letter-spacing:2px">Connecting to Firebase…</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:2rem">All Transactions</div>
+    <div class="log-table">
+      <div class="log-head">
+        <span>Time</span>
+        <span class="lh-uid">User</span>
+        <span>Type</span>
+        <span>Balance</span>
+        <span>Change</span>
+      </div>
+      <div id="admin-tx-rows"><div class="log-empty">No transactions yet.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ USER DASHBOARD ═══════════ -->
+<div id="user-screen" class="screen">
+  <nav class="topnav">
+    <div class="nav-brand">🍬 CANDY &amp; COLA</div>
+    <div class="nav-right">
+      <div class="live-dot" id="user-live"></div>
+      <div class="nav-user-pill">
+        <div class="nav-avatar" id="user-nav-avatar" style="background:rgba(0,212,255,.14);color:var(--blue);border:1px solid rgba(0,212,255,.28)"></div>
+        <span id="user-nav-name"></span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="user-wrap">
+    <div class="credit-hero">
+      <div class="credit-left">
+        <div class="credit-greeting">Welcome back</div>
+        <div class="credit-name" id="user-hero-name">—</div>
+        <div class="credit-label">Available Credits</div>
+        <div class="credit-big" id="user-hero-credits">—</div>
+        <div class="credit-unit">credits remaining</div>
+      </div>
+      <div class="what-can-buy">
+        <div class="buy-item">
+          <div class="buy-item-icon">🍬</div>
+          <div>
+            <div class="buy-item-name">Candy</div>
+            <div class="buy-item-cost">2 credits</div>
+            <div class="buy-item-avail" id="can-buy-candy">— available</div>
+          </div>
+        </div>
+        <div class="buy-item">
+          <div class="buy-item-icon">🥤</div>
+          <div>
+            <div class="buy-item-name">Cola</div>
+            <div class="buy-item-cost">5 credits</div>
+            <div class="buy-item-avail" id="can-buy-cola">— available</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="user-stats">
+      <div class="u-stat"><div class="u-stat-label">Credits Left</div><div class="u-stat-val" id="u-credits">—</div></div>
+      <div class="u-stat"><div class="u-stat-label">Total Spent</div><div class="u-stat-val" id="u-used">—</div></div>
+      <div class="u-stat"><div class="u-stat-label">Transactions</div><div class="u-stat-val" id="u-tx-count">0</div></div>
+    </div>
+
+    <div class="section-title">My Transaction History</div>
+    <div class="user-tx-table">
+      <div class="user-tx-head">
+        <span>Date &amp; Time</span>
+        <span>Type</span>
+        <span>Change</span>
+        <span class="uth-bal">Balance After</span>
+      </div>
+      <div id="user-tx-rows"><div class="log-empty">No transactions yet. Use the dispenser!</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ ADD CREDITS MODAL ═══════════ -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-title">Add Credits</div>
+    <div class="modal-sub" id="modal-for-label">For user</div>
+    <div class="modal-field">
+      <label>Amount to Add</label>
+      <input type="number" id="modal-amount" min="1" max="999" value="10" oninput="updatePreview()"/>
+    </div>
+    <div class="modal-preview">
+      Current: <span id="preview-current">—</span> &nbsp;→&nbsp; New: <span id="preview-new">—</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-confirm" onclick="confirmAddCredits()">✓ Confirm</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TOAST ═══════════ -->
+<div class="toast" id="toast">
+  <div class="toast-dot" id="toast-dot"></div>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<!-- ═══════════ FIREBASE LOGIC ═══════════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getDatabase, ref, onValue, set, push,
+  query, orderByChild, limitToLast
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyBi-M0F1Y2KEeT5oRP8TZau5XWVUEwqK54",
+  databaseURL: "https://candy-and-cola-dispenser-iot-default-rtdb.firebaseio.com/",
+  projectId: "candy-and-cola-dispenser-iot",
+});
+const db = getDatabase(app);
+
+// ── ACCOUNTS ──
+const ACCOUNTS = {
+  admin:    { pass:"admin123",    role:"admin" },
+  ayush:    { pass:"ayush123",    role:"user", fbKey:"ayush" },
+  baljot:   { pass:"baljot123",   role:"user", fbKey:"baljot" },
+  barinder: { pass:"barinder123", role:"user", fbKey:"barinder" },
+};
+
+const USER_META = {
+  ayush:    { name:"Ayush",    ava:"AY", cls:"ay", uid:"43 60 E0 06" },
+  baljot:   { name:"Baljot",   ava:"BJ", cls:"bj", uid:"69 32 D6 05" },
+  barinder: { name:"Barinder", ava:"BR", cls:"br", uid:"59 6B AA 04" },
+};
+
+const USERS = ["ayush","baljot","barinder"];
+
+let currentSession = null;
+let activeUnsubs = [];
+let modalTarget = null;
+
+// ── UTILS ──
+const fmt = n => typeof n==="number"?n:(parseInt(n)||0);
+
+function showToast(msg, isErr=false){
+  const t=document.getElementById("toast");
+  const dot=document.getElementById("toast-dot");
+  const color=isErr?"#ff4444":"#00e87a";
+  dot.style.background=color; dot.style.boxShadow=`0 0 10px ${color}`;
+  document.getElementById("toast-msg").textContent=msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),3000);
+}
+
+function formatTime(ts){
+  if(!ts) return "—";
+  const d=new Date(ts);
+  return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"2-digit"})
+        +" "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true});
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function typeBadge(type){
+  if(type==="candy") return `<span class="type-badge type-candy">🍬 Candy</span>`;
+  if(type==="cola")  return `<span class="type-badge type-cola">🥤 Cola</span>`;
+  return `<span class="type-badge type-topup">➕ Top-up</span>`;
+}
+
+// ── LOGIN ──
+window.doLogin = function(){
+  const u=document.getElementById("login-user").value.trim().toLowerCase();
+  const p=document.getElementById("login-pass").value;
+  const err=document.getElementById("login-error");
+  if(ACCOUNTS[u] && ACCOUNTS[u].pass===p){
+    err.classList.remove("show");
+    currentSession={username:u,...ACCOUNTS[u]};
+    if(currentSession.role==="admin") loadAdmin();
+    else loadUser(currentSession.fbKey);
+  } else {
+    err.classList.add("show");
+    document.getElementById("login-pass").value="";
+  }
+};
+
+window.quickLogin = function(u,p){
+  document.getElementById("login-user").value=u;
+  document.getElementById("login-pass").value=p;
+  doLogin();
+};
+
+document.getElementById("login-pass").addEventListener("keydown",e=>{ if(e.key==="Enter") doLogin(); });
+document.getElementById("login-user").addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("login-pass").focus(); });
+
+// ── LOGOUT ──
+window.doLogout = function(){
+  activeUnsubs.forEach(fn=>fn()); activeUnsubs=[];
+  currentSession=null;
+  document.getElementById("login-user").value="";
+  document.getElementById("login-pass").value="";
+  showScreen("login-screen");
+};
+
+// ════════════════════════════
+// ADMIN
+// ════════════════════════════
+function loadAdmin(){
+  showScreen("admin-screen");
+  let allData={};
+
+  USERS.forEach(u=>{
+    const unsub=onValue(ref(db,`/users/${u}`),snap=>{
+      document.getElementById("admin-live").style.background="var(--green)";
+      document.getElementById("admin-live").style.boxShadow="0 0 8px var(--green)";
+      allData[u]=snap.val()||{credits:0,used:0};
+      renderAdminUsers(allData);
+      renderAdminStats(allData);
+    });
+    activeUnsubs.push(unsub);
+  });
+
+  const txQ=query(ref(db,"/transactions"),orderByChild("ts"),limitToLast(100));
+  const txUnsub=onValue(txQ,snap=>{
+    const rows=[];
+    snap.forEach(child=>rows.unshift({id:child.key,...child.val()}));
+    renderAdminTx(rows);
+    // count candies/colas
+    document.getElementById("a-candies").textContent=rows.filter(r=>r.type==="candy").length;
+    document.getElementById("a-colas").textContent=rows.filter(r=>r.type==="cola").length;
+  });
+  activeUnsubs.push(txUnsub);
+}
+
+function renderAdminStats(data){
+  let tc=0,tu=0;
+  USERS.forEach(u=>{ tc+=fmt(data[u]?.credits); tu+=fmt(data[u]?.used); });
+  document.getElementById("a-total-credits").textContent=tc;
+  document.getElementById("a-total-used").textContent=tu;
+}
+
+function renderAdminUsers(data){
+  document.getElementById("admin-user-rows").innerHTML=USERS.map(u=>{
+    const d=data[u]||{credits:0,used:0};
+    const credits=fmt(d.credits), used=fmt(d.used);
+    const total=credits+used;
+    const pct=total>0?Math.round((used/total)*100):0;
+    const m=USER_META[u];
+    return `
+    <div class="table-row">
+      <div class="user-cell">
+        <div class="user-ava ${m.cls}">${m.ava}</div>
+        <div>
+          <div class="user-name-cell">${m.name}</div>
+          <div class="user-uid">${m.uid}</div>
+        </div>
+      </div>
+      <div class="credit-num">${credits}</div>
+      <div class="used-num">${used}</div>
+      <div class="mini-bar-wrap td-bar">
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+        <div class="mini-pct">${pct}% used</div>
+      </div>
+      <div>
+        <button class="btn-add-credits" onclick="openAddCredits('${u}',${credits})">+ Add Credits</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderAdminTx(rows){
+  const c=document.getElementById("admin-tx-rows");
+  if(!rows.length){ c.innerHTML='<div class="log-empty">No transactions yet.</div>'; return; }
+  c.innerHTML=rows.map(r=>{
+    const delta=fmt(r.delta);
+    const deltaStr=delta>0?`<span class="delta-pos">+${delta}</span>`:`<span class="delta-neg">${delta}</span>`;
+    return `
+    <div class="log-row">
+      <span style="color:var(--muted)">${formatTime(r.ts)}</span>
+      <span class="lr-uid">${USER_META[r.user]?.name||r.user||"—"}</span>
+      <span>${typeBadge(r.type)}</span>
+      <span class="balance-cell">${fmt(r.balanceAfter)}</span>
+      <span>${deltaStr}</span>
+    </div>`;
+  }).join("");
+}
+
+// ── MODAL ──
+window.openAddCredits = function(userId, currentCredits){
+  modalTarget={userId,currentCredits};
+  document.getElementById("modal-for-label").textContent=`For ${USER_META[userId]?.name||userId}`;
+  document.getElementById("modal-amount").value=10;
+  updatePreview();
+  document.getElementById("modal").classList.add("open");
+  setTimeout(()=>document.getElementById("modal-amount").focus(),150);
+};
+
+window.updatePreview = function(){
+  if(!modalTarget) return;
+  const amt=parseInt(document.getElementById("modal-amount").value)||0;
+  document.getElementById("preview-current").textContent=modalTarget.currentCredits;
+  document.getElementById("preview-new").textContent=modalTarget.currentCredits+amt;
+};
+
+window.closeModal = function(){
+  document.getElementById("modal").classList.remove("open");
+  modalTarget=null;
+};
+
+window.confirmAddCredits = async function(){
+  if(!modalTarget) return;
+  const amt=parseInt(document.getElementById("modal-amount").value)||0;
+  if(amt<=0){ showToast("Enter a valid amount",true); return; }
+  const {userId,currentCredits}=modalTarget;
+  const newCredits=currentCredits+amt;
+  try {
+    await set(ref(db,`/users/${userId}/credits`),newCredits);
+    await push(ref(db,"/transactions"),{
+      user:userId, type:"topup", delta:amt,
+      balanceAfter:newCredits, ts:Date.now(), by:"admin"
+    });
+    closeModal();
+    showToast(`✓ +${amt} credits added to ${USER_META[userId]?.name||userId}`);
+  } catch(e){
+    showToast("Firebase error: "+e.message,true);
+  }
+};
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") closeModal();
+  if(e.key==="Enter"&&document.getElementById("modal").classList.contains("open")) confirmAddCredits();
+});
+
+// ════════════════════════════
+// USER
+// ════════════════════════════
+function loadUser(fbKey){
+  const meta=USER_META[fbKey];
+  showScreen("user-screen");
+
+  document.getElementById("user-nav-avatar").textContent=meta.ava;
+  document.getElementById("user-nav-name").textContent=meta.name.toLowerCase();
+  document.getElementById("user-hero-name").textContent=meta.name;
+
+  const unsub=onValue(ref(db,`/users/${fbKey}`),snap=>{
+    document.getElementById("user-live").style.background="var(--green)";
+    document.getElementById("user-live").style.boxShadow="0 0 8px var(--green)";
+    const d=snap.val()||{credits:0,used:0};
+    const credits=fmt(d.credits), used=fmt(d.used);
+    document.getElementById("user-hero-credits").textContent=credits;
+    document.getElementById("u-credits").textContent=credits;
+    document.getElementById("u-used").textContent=used;
+    document.getElementById("can-buy-candy").textContent=Math.floor(credits/2)+" available";
+    document.getElementById("can-buy-cola").textContent=Math.floor(credits/5)+" available";
+  });
+  activeUnsubs.push(unsub);
+
+  const txQ=query(ref(db,"/transactions"),orderByChild("ts"),limitToLast(200));
+  const txUnsub=onValue(txQ,snap=>{
+    const rows=[];
+    snap.forEach(child=>{ const v=child.val(); if(v.user===fbKey) rows.unshift({id:child.key,...v}); });
+    document.getElementById("u-tx-count").textContent=rows.length;
+    renderUserTx(rows);
+  });
+  activeUnsubs.push(txUnsub);
+}
+
+function renderUserTx(rows){
+  const c=document.getElementById("user-tx-rows");
+  if(!rows.length){ c.innerHTML='<div class="log-empty">No transactions yet. Use the dispenser!</div>'; return; }
+  c.innerHTML=rows.map(r=>{
+    const delta=fmt(r.delta);
+    const deltaStr=delta>0?`<span class="delta-pos">+${delta}</span>`:`<span class="delta-neg">${delta}</span>`;
+    return `
+    <div class="user-tx-row">
+      <span style="color:var(--muted)">${formatTime(r.ts)}</span>
+      <span>${typeBadge(r.type)}</span>
+      <span>${deltaStr}</span>
+      <span class="balance-cell utr-bal">${fmt(r.balanceAfter)}</span>
+    </div>`;
+  }).join("");
+}
+</script>
+</body>
+</html>
